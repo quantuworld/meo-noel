@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check offline game in Chrome
@@ -74,7 +74,7 @@ jobs:
             assert.equal(await js('dialog.hidden'),false)
             await click('#close')
             await click('#start')
-            await wait(100)
+            await wait(40)
             assert.equal(await js('mode'),'play')
             console.log('audio context',await js('audio?.state'))
             await js(`window.wave=audio.createAnalyser();wave.fftSize=4096;window.peak=0;
@@ -85,22 +85,57 @@ jobs:
               }
               setInterval(()=>{const data=new Float32Array(4096);wave.getFloatTimeDomainData(data);peak=Math.max(peak,...data)},16)
               window.seen=new Set()
+              window.manual=true
               window.autoDrop=setInterval(()=>{
-                if(mode!=='play')return
+                if(mode!=='play'||manual)return
                 if(special)seen.add(special)
                 if(fever)seen.add('fever')
                 if(roofs.some(r=>!r.used&&Math.abs(r.x-aim())<=5.9))
                   canvas.dispatchEvent(new PointerEvent('pointerdown',{button:0,isPrimary:true}))
               },10)`)
-            await wait(2400)
+            async function aimNext(){
+              await js(`new Promise(resolve=>{
+                const poll=()=>{
+                  if(roofs.some(r=>!r.used&&Math.abs(r.x-aim())<9))resolve(true)
+                  else requestAnimationFrame(poll)
+                }
+                poll()
+              })`)
+            }
+            await send('Emulation.setTouchEmulationEnabled',{enabled:true})
+            await aimNext()
+            await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:175,y:400}]})
+            await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+            await wait(130)
+            console.log('TOUCH',await js('hits'))
+            assert.equal(await js('hits'),1)
+            await send('Emulation.setTouchEmulationEnabled',{enabled:false})
+            await aimNext()
+            for(const type of ['keyDown','keyUp'])
+              await send('Input.dispatchKeyEvent',{type,key:' ',code:'Space',windowsVirtualKeyCode:32})
+            console.log('SPACE',await js('hits'))
+            assert.equal(await js('hits'),2)
+            await js('manual=false')
+            await wait(300)
             await shot('play')
             await click('#pause')
+            await wait(100)
+            await shot('pause')
             const t=await js('time')
             await wait(300)
             assert.equal(await js('time'),t)
             await click('#start')
             await wait(5200)
+            await js(`new Promise(resolve=>{
+              const poll=()=>{
+                if(fx.some(p=>p.label&&p.t>.56))resolve(true)
+                else requestAnimationFrame(poll)
+              }
+              poll()
+            })`)
             await size(844,390)
+            console.log('LABEL',await js('fx.filter(p=>p.label).map(p=>p.y/H)'))
+            assert(await js('fx.some(p=>p.label)&&fx.every(p=>p.y/H<.9)'))
             await shot('fever')
             await wait(5500)
             await size(568,320)
@@ -119,6 +154,11 @@ jobs:
             await click('#choices button:nth-child(2)')
             await click('#close')
             await click('#sound')
+            await wait(450)
+            await js("peak=0;effect(300,800)")
+            await wait(300)
+            console.log('MUTED',await js('peak'))
+            assert.equal(await js('peak'),0)
             await send('Page.reload')
             await wait(850)
             assert(await js('outfit===1&&!sound&&total>0'))
