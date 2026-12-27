@@ -586,7 +586,7 @@ function frame(now){
   halo(W/2,H*.44,Math.min(W*.46,H*.24),'#ffdf9077','#fdf39200')
  }
  sleigh(W/2,H*(mode==='play'?.34:innerHeight<=420?.408:.44)+sin(age*3)*2)
- for(let d of drops){
+ if(mode==='play')for(let d of drops){
   const t=d.t/FLIGHT,y0=H*.34+22
   const y1=d.r?H*.78+d.r.y-6:H*.92
   const x=d.r?(d.r.x-speed()*(FLIGHT-d.t))*t:0
@@ -597,7 +597,7 @@ function frame(now){
   const x=(a*W-distance*.5+sin(age+a*10)*5)%W,y=(b*H+age*(10+20*f))%H
   dot((x+W)%W,y,.18+f*f*.83,'#ffffffa0')
  }
- for(let p of fx)if(p.label){
+ if(mode==='play')for(let p of fx)if(p.label){
   c.font='bold 12px system-ui';c.textAlign='center'
   const x=Math.min(W-54,W/2+p.x)
   c.strokeStyle='#071936';c.lineWidth=3;c.lineJoin='round'
