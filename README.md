@@ -1,18 +1,34 @@
-# Mèo Noel • Thả quà đêm tuyết
+# Mèo Noel V3 • Thả quà đêm tuyết
 
-Giúp mèo lái xe trượt và giao quà qua các ống khói trong 45 giây. Tốc độ tăng dần theo thời gian.
+[Tải V3 từ GitHub](https://github.com/quantuworld/meo-noel/archive/refs/heads/meo-noel-v3.zip), giải nén rồi mở [index.html](./index.html) bằng trình duyệt hiện đại. Trò chơi chạy ngoại tuyến trong một tệp, dùng Canvas 2D và Web Audio, không cần máy chủ hay thư viện ngoài.
 
-## Chơi ngay
+## Chơi trong 45 giây
 
-[Tải dự án từ GitHub](https://github.com/quantuworld/meo-noel/archive/refs/heads/main.zip), giải nén rồi mở [index.html](./index.html) bằng trình duyệt hiện đại. Trò chơi chạy ngoại tuyến và không cần cài đặt thêm.
+Chạm màn hình, nhấp chuột hoặc nhấn Space khi **tâm ống khói** vào khung xanh. Điểm được chốt ngay lúc thả. Xe tăng tốc dần. Nhấn Esc hoặc nút tạm dừng để nghỉ. Trò chơi tự tạm dừng khi bạn chuyển tab.
 
-- Bấm **Chơi ngay** để bắt đầu.
-- Khi ống khói đi vào khung xanh, chạm màn hình, nhấp chuột hoặc nhấn phím cách để thả quà.
-- Giao liên tiếp để được cộng thêm điểm. Ống khói vàng nhân đôi điểm trong 5 giây.
-- Nhấn Esc hoặc nút tạm dừng để nghỉ. Chọn **Chơi lại** sau khi hết giờ.
+| Vị trí tâm lúc thả | Kết quả | Điểm | Năng lượng |
+| --- | --- | ---: | ---: |
+| Vùng vàng | Perfect | 30 | +20% |
+| Gần vùng vàng | Great | 20 | +15% |
+| Phần còn lại trong khung | Good | 10 | +10% |
+| Ngoài khung hoặc bỏ qua | Hụt | 0 | −15% |
 
-## Mã nguồn
+Đạt chuỗi 5, 10 và 15 lần giao liên tiếp để nhân điểm lần lượt 1,2, 1,5 và 2. Hụt làm mất chuỗi. Đầy năng lượng sẽ bật **Christmas Fever** trong 7 giây. Các lần giao tiếp theo được nhân đôi điểm, hụt vẫn giữ chuỗi và thanh tạm ngừng nạp.
 
-Toàn bộ HTML, CSS và JavaScript nằm trong `index.html`. Game vẽ bằng Canvas 2D, không cần máy chủ, khóa API hay thư viện ngoài. Kỷ lục được lưu trên trình duyệt bằng localStorage khi khả dụng.
+## Vật phẩm và sự kiện
 
-Để kiểm tra sau khi chỉnh sửa, mở lại trang, thử giao một hộp quà, tạm dừng và tiếp tục. Khi hết giờ, kiểm tra điểm và bắt đầu ván mới ở cả màn hình dọc và ngang.
+- **×2 Ống khói vàng** nhân đôi điểm trong 5 giây, tính từ lần giao trúng ống vàng. Đồng hồ vàng tạm dừng trong Fever. Tổng hệ số tối đa cùng combo là ×4.
+- **◆ Khiên** bảo vệ chuỗi và năng lượng cho một lần hụt. Khiên được giữ lại khi Fever đang bật.
+- **◎ Nam châm** mở rộng khung xanh trong 6 giây.
+
+Mỗi ván có hai sự kiện khác nhau, mỗi sự kiện kéo dài 7 giây. **Phố vàng** biến ống khói thường thành ống vàng. **Sao băng** tặng thêm một sao mỗi quà. **Tuyết phép** nạp gấp đôi năng lượng.
+
+## Tủ đồ
+
+Kết thúc ván, bạn nhận 1 sao mỗi 5 quà, 1 sao mỗi Perfect và 3 sao nếu từng đạt chuỗi 10. Sao tích lũy mở các bộ mũ và xe Bạc hà (10), Mận tuyết (30), Băng lam (65) và Hoàng kim (120). Đổi bộ không tiêu sao và không ảnh hưởng điểm.
+
+Trình duyệt lưu kỷ lục, sao, bộ đang mặc và tùy chọn âm thanh trong localStorage khi khả dụng. Nếu bị chặn, tiến trình chỉ giữ trong phiên hiện tại. Khi mở tệp trực tiếp, trình duyệt có thể lưu riêng theo đường dẫn tệp.
+
+## Kiểm tra sau khi chỉnh sửa
+
+Chơi cả màn hình dọc và ngang. Thử thả ở tâm và sát mép, bỏ qua một ống khi có khiên, tạm dừng trong Fever rồi tiếp tục. Kết thúc ván, kiểm tra sao, đổi bộ, tải lại trang và chơi lại. Điểm và chuỗi của ván mới phải về 0, kỷ lục và bộ đã chọn được giữ nếu trình duyệt cho phép lưu.
