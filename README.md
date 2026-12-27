@@ -4,7 +4,7 @@ Giúp mèo lái xe trượt và giao quà qua các ống khói trong 45 giây. T
 
 ## Chơi ngay
 
-Tải dự án, giải nén rồi mở `index.html` bằng trình duyệt hiện đại. Trò chơi chạy ngoại tuyến và không cần cài đặt thêm.
+[Tải dự án từ GitHub](https://github.com/quantuworld/meo-noel/archive/refs/heads/main.zip), giải nén rồi mở [index.html](./index.html) bằng trình duyệt hiện đại. Trò chơi chạy ngoại tuyến và không cần cài đặt thêm.
 
 - Bấm **Chơi ngay** để bắt đầu.
 - Khi ống khói đi vào khung xanh, chạm màn hình, nhấp chuột hoặc nhấn phím cách để thả quà.
