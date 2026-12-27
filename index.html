@@ -158,8 +158,11 @@ function path(d,col,edge,w=1){let p=new Path2D(d);if(col){c.fillStyle=col;c.fill
 function grad(y,h,...colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
 function halo(x,y,r,col,end='#ffffff00'){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,end);dot(x,y,r,g)}
 function resize(){
+ const previousHeight=H
  U=Math.min(innerHeight/350,innerWidth/240)
  W=innerWidth/U;H=innerHeight/U
+ // Keep floating scores and sparks at the same relative height after rotation.
+ if(previousHeight)for(const p of fx)p.y*=H/previousHeight
  let k=U*Math.min(2,devicePixelRatio)
  canvas.width=sky.width=W*k;canvas.height=sky.height=H*k
  c=sky.getContext('2d');c.scale(k,k);landscape()
@@ -422,9 +425,9 @@ function statusLine(){
  let items=[]
  if(boost)items.push('Vàng ×2 · '+Math.ceil(boost)+'s'+(fever?' Ⅱ':''))
  if(shield)items.push('◆ Khiên')
- if(magnet)items.push('◎ '+Math.ceil(magnet)+'s')
+ if(magnet)items.push('◎ Nam châm '+Math.ceil(magnet)+'s')
  const eventLabel=special?notices[special]+' · '+Math.ceil(remaining)+'s':''
- display('#effects',[eventLabel,items.join('   ')].filter(Boolean).join(innerHeight<600?'   ':'\n'))
+ display('#effects',[eventLabel,items.join('  ·  ')].filter(Boolean).join(innerHeight<=600?'  |  ':'\n'))
  display('footer',!hits&&time>38?'Chạm khi tâm ống khói vào khung xanh':
   (fever?'Christmas Fever  ·  ':'')+'Chuỗi '+combo+'  ×'+(factor()*(fever||boost?2:1)).toLocaleString('vi-VN')+'   ·   ★ '+reward())
 }
