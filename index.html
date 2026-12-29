@@ -600,8 +600,17 @@ function target(){
  rect(W/2-14,H*.34-50,28,2,'#25204e')
  rect(W/2-14,H*.34-50,28*(1-Math.max(0,cool)/RELOAD),2,'#77ffba')
 }
-const MAX_DT=.25
+const MAX_DT=.25,STEP_DT=.05
 function syncClock(now=performance.now()){last=now}
+function advance(dt){
+ // Keep real-time clocks, but integrate physics in small slices so a
+ // slow frame cannot skip a chimney or a drop window.
+ while(dt>1e-6){
+  const slice=dt>STEP_DT?STEP_DT:dt
+  step(slice)
+  dt-=slice
+ }
+}
 function frame(now){
  if(!last)last=now
  // Real elapsed time keeps the 45s round honest when frames drop.
@@ -615,7 +624,7 @@ function frame(now){
   requestAnimationFrame(frame)
   return
  }
- step(dt);scene()
+ advance(dt);scene()
  if(mode==='play')target()
  else{
   rect(0,H*.51,W,H*.49,grad(H*.51,H*.49,'#02132b00','#02132b69','#02132b94'))

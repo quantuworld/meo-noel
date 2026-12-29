@@ -87,8 +87,56 @@ async function hideForMinutes(browserType, label) {
   })
 }
 
+async function lowFpsHitAndClock(browserType, label) {
+  await withPage(browserType, async (page, errors) => {
+    await page.goto(BASE)
+    await page.evaluate(() => {
+      window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 200)
+    })
+    await page.tap('#start')
+    await wait(250)
+
+    const fed = await page.evaluate(() => {
+      const roof = roofs.find(r => !r.used)
+      roof.x = aim()
+      cool = 0
+      const before = hits
+      drop()
+      advance(0.25)
+      return { before, after: hits, score, mode, time }
+    })
+    rec(`${label} large dt still registers an aimed hit`, fed.after === fed.before + 1, JSON.stringify(fed))
+
+    const t0 = await page.evaluate(() => time)
+    const wall0 = Date.now()
+    await wait(3000)
+    const t1 = await page.evaluate(() => ({ time, mode }))
+    const wall = (Date.now() - wall0) / 1000
+    const game = t0 - t1.time
+    const ratio = game / wall
+    rec(`${label} low FPS clock still tracks real time`, t1.mode === 'play' && ratio > 0.85 && ratio < 1.15, JSON.stringify({ wall: +wall.toFixed(3), game: +game.toFixed(3), ratio: +ratio.toFixed(3), mode: t1.mode }))
+
+    const live = await page.evaluate(async () => {
+      const startHits = hits
+      const deadline = Date.now() + 8000
+      while (Date.now() < deadline && hits === startHits && mode === 'play') {
+        if (cool <= 0 && roofs.some(r => !r.used && Math.abs(r.x - aim()) <= 5.5)) {
+          drop()
+          break
+        }
+        await new Promise(r => setTimeout(r, 40))
+      }
+      return { startHits, hits, mode }
+    })
+    rec(`${label} low FPS aimed drop still hits a roof`, live.hits === live.startHits + 1, JSON.stringify(live))
+    rec(`${label} no console errors during low FPS test`, errors.length === 0, errors.join(' | '))
+  })
+}
+
 await measureClock(chromium, 'chromium')
 await measureClock(webkit, 'webkit')
+await lowFpsHitAndClock(chromium, 'chromium')
+await lowFpsHitAndClock(webkit, 'webkit')
 await Promise.all([
   hideForMinutes(chromium, 'chromium'),
   hideForMinutes(webkit, 'webkit'),

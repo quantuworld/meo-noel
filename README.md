@@ -33,4 +33,4 @@ Trình duyệt lưu kỷ lục, sao, bộ đang mặc và tùy chọn âm thanh 
 
 Chơi cả màn hình dọc và ngang. Thử thả ở tâm và sát mép, bỏ qua một ống khi có khiên, tạm dừng trong Fever rồi tiếp tục. Kết thúc ván, kiểm tra sao, đổi bộ, tải lại trang và chơi lại. Điểm và chuỗi của ván mới phải về 0, kỷ lục và bộ đã chọn được giữ nếu trình duyệt cho phép lưu.
 
-Đồng hồ 45 giây chạy theo thời gian thực. Khi trang bị ẩn, ván tự tạm dừng và thời gian còn lại được giữ nguyên. Có thể chạy `node tests/timer.test.mjs` sau khi cài Playwright.
+Đồng hồ 45 giây chạy theo thời gian thực. Vật lý được chia thành bước tối đa 0,05 giây để khung hình chậm không bỏ lỡ ống khói. Khi trang bị ẩn, ván tự tạm dừng và thời gian còn lại được giữ nguyên. Có thể chạy `node tests/timer.test.mjs` sau khi cài Playwright.
