@@ -40,8 +40,9 @@ header{height:auto;bottom:auto;top:var(--top);margin:auto;width:min(620px,100%);
 #effects:empty{display:none}
 footer{bottom:var(--bottom);line-height:1.55}
 aside{background:#020d22aa;display:flex;align-items:center;justify-content:center;padding:var(--top) 12px var(--bottom);backdrop-filter:blur(7px)}
-article{width:min(440px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:18px;border:var(--line);background:linear-gradient(155deg,#103863,#07172e 78%);border-radius:24px;box-shadow:0 18px 64px #020919ab}
-h2{font:700 28px Georgia,serif;margin:0;color:var(--gold)}
+article{width:min(440px,100%);max-height:100%;overflow:hidden;overscroll-behavior:contain;padding:18px;border:var(--line);background:linear-gradient(155deg,#103863,#07172e 78%);border-radius:24px;box-shadow:0 18px 64px #020919ab;display:flex;flex-direction:column}
+h2{font:700 28px Georgia,serif;margin:0;color:var(--gold);flex:0 0 auto}
+#wardrobe,#rules{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
 #rules{text-align:left;line-height:1.5}
 #rules p{font-size:15px;margin:14px 0}
 #choices{display:grid;gap:8px;margin:12px 0}
@@ -50,7 +51,7 @@ h2{font:700 28px Georgia,serif;margin:0;color:var(--gold)}
 #choices small{margin-left:auto;color:#ffdc89}
 #choices i{border-radius:50%;width:18px;height:18px;box-shadow:inset 0 1px 3px white}
 #preview{display:block;margin:auto;width:200px;height:120px}
-#close{margin-top:6px;color:#08203c;background:var(--gold);min-width:140px}
+#close{margin-top:10px;color:#08203c;background:var(--gold);min-width:140px;flex:0 0 auto;align-self:center}
 @media(max-height:600px){
  #heading{top:17%}#actions{top:78%;gap:8px}#kicker{font-size:10px}h1{font-size:10vh;margin:1px 0}p{font-size:13px;margin:2px}
  button,#start{min-height:38px;font-size:14px}#start{font-size:16px}
@@ -137,7 +138,16 @@ function enableAudio(){
  if(!sound)return
  try{
   audio??=new (window.AudioContext||window.webkitAudioContext)()
-  if(audio.state==='suspended')audio.resume().catch(()=>{})
+  // iOS Safari uses both "suspended" and "interrupted" after a gesture or system audio event.
+  if(audio.state!=='running')audio.resume().catch(()=>{})
+  if(!audio._silentUnlock){
+   const buffer=audio.createBuffer(1,1,audio.sampleRate||22050)
+   const source=audio.createBufferSource()
+   source.buffer=buffer
+   source.connect(audio.destination)
+   source.start(0)
+   audio._silentUnlock=true
+  }
  }catch{}
 }
 function effect(start,end,duration=.13){
@@ -393,6 +403,7 @@ function resolve(r,g){
  }
 }
 function drop(){
+ enableAudio()
  if(mode!=='play'||cool>0)return
  cool=RELOAD
  const r=roofs.find(r=>!r.used&&Math.abs(r.x-aim())<=range())
@@ -527,6 +538,8 @@ function openDialog(closet){
  if(closet)wardrobe()
  $('#close').focus({preventScroll:true})
  $('article').scrollTop=0
+ $('#wardrobe').scrollTop=0
+ $('#rules').scrollTop=0
 }
 function closeDialog(){
  dialog.hidden=true;menu.inert=false
@@ -544,7 +557,7 @@ $('#help').onclick=()=>openDialog(false)
 $('#close').onclick=closeDialog
 dialog.onclick=e=>{if(e.target===dialog)closeDialog()}
 $('#start').onclick=play;$('#pause').onclick=pause
-canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();drop()}}
+canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();enableAudio();drop()}}
 window.onkeydown=e=>{
  if(e.key==='Escape'){
   if(e.repeat)return
